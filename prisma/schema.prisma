@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MEMBER
+  LIBRARIAN
+}
+
+model Book {
+  id    String @id @default(auto()) @map("_id") @db.ObjectId
+  title String
+  stock Int    @default(0)
+  loans Loan[]
+}
+
+model Loan {
+  id         String    @id @default(auto()) @map("_id") @db.ObjectId
+  bookId     String    @db.ObjectId
+  memberId   String
+  borrowedAt DateTime  @default(now())
+  returnedAt DateTime?
+  book       Book      @relation(fields: [bookId], references: [id])
+
+  @@index([memberId, returnedAt])
+  @@index([bookId, returnedAt])
+}
